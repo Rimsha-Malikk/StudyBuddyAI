@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --purple: #7C3AED;
+            --purple-light: #8B5CF6;
+            --purple-soft: #EDE9FE;
+            --teal: #0D9488;
+            --teal-light: #14B8A6;
+            --teal-soft: #CCFBF1;
+            --pink: #EC4899;
+            --pink-soft: #FCE7F3;
+            --bg: #0F0F1A;
+            --bg2: #1A1A2E;
+            --bg3: #16213E;
+            --card: #1E1E35;
+            --card2: #252542;
+            --border: rgba(124, 58, 237, 0.2);
+            --text: #F1F5F9;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(13, 148, 136, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(236, 72, 153, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--purple-light);
+            border-radius: 50%;
+            animation: float-up linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Main Layout */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 15, 26, 0.8);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #A78BFA, #5EEAD4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 100px;
+            font-size: 12px;
+            color: #A78BFA;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #10B981;
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 3rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            border-radius: 100px;
+            font-size: 12px;
+            color: #A78BFA;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #A78BFA 0%, #5EEAD4 50%, #F9A8D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Feature Pills */
+        .feature-pills {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .pill i {
+            font-size: 12px;
+            color: var(--purple-light);
+        }
+
+        /* Upload Card */
+        .upload-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--purple), var(--teal), var(--pink));
+        }
+
+        .upload-zone {
+            border: 2px dashed rgba(124, 58, 237, 0.3);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(124, 58, 237, 0.03);
+            position: relative;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--purple-light);
+            background: rgba(124, 58, 237, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon-wrap {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(13, 148, 136, 0.2));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 26px;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .upload-zone h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .upload-zone p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .upload-zone .browse-link {
+            color: var(--purple-light);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .file-selected {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(10, 148, 136, 0.1);
+            border: 1px solid rgba(13, 148, 136, 0.3);
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .file-selected.show { display: flex; }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(13, 148, 136, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--teal-light);
+            flex-shrink: 0;
+        }
+
+        .file-info { flex: 1; min-width: 0; }
+        .file-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .file-size { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        .file-check { color: var(--success); font-size: 18px; }
+
+        /* Options Section */
+        .options-section {
+            margin-top: 1.5rem;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+        }
+
+        .toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .toggle-card {
+            background: var(--card2);
+            border: 1.5px solid transparent;
+            border-radius: 14px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+        }
+
+        .toggle-card:hover { border-color: rgba(124, 58, 237, 0.3); }
+
+        .toggle-card.active {
+            border-color: var(--purple);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .toggle-card.active.teal-active {
+            border-color: var(--teal);
+            background: rgba(13, 148, 136, 0.1);
+        }
+
+        .toggle-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .toggle-card.active .toggle-icon { background: rgba(124, 58, 237, 0.2); }
+        .toggle-card.active.teal-active .toggle-icon { background: rgba(13, 148, 136, 0.2); }
+
+        .toggle-text h4 { font-size: 13px; font-weight: 600; }
+        .toggle-text p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        .toggle-check {
+            margin-left: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--text-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .toggle-card.active .toggle-check {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: white;
+        }
+
+        .toggle-card.active.teal-active .toggle-check {
+            background: var(--teal);
+            border-color: var(--teal);
+        }
+
+        /* MCQ Count */
+        .mcq-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mcq-count-btn {
+            padding: 7px 20px;
+            background: var(--card2);
+            border: 1.5px solid transparent;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .mcq-count-btn:hover { border-color: rgba(124, 58, 237, 0.3); color: var(--text); }
+        .mcq-count-btn.active {
+            border-color: var(--purple);
+            background: rgba(124, 58, 237, 0.15);
+            color: #A78BFA;
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--purple), #6D28D9);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .generate-btn:hover::before { left: 100%; }
+        .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4); }
+        .generate-btn:active { transform: translateY(0); }
+        .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Loading */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: none;
+            margin-top: 1.5rem;
+            gap: 8px;
+            flex-direction: column;
+        }
+
+        .progress-steps.show { display: flex; }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--card2);
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            color: var(--text);
+        }
+
+        .step.done {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .step-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .step.active .step-icon { background: rgba(124, 58, 237, 0.2); }
+        .step.done .step-icon { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+
+        /* Results Section */
+        #results { margin-top: 2rem; }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .result-title span {
+            background: linear-gradient(135deg, #A78BFA, #5EEAD4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            animation: fade-up 0.4s ease;
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(124, 58, 237, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .copy-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+        .card-body {
+            padding: 1.5rem;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        .card-body strong, .card-body b {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .card-body h1, .card-body h2, .card-body h3 {
+            color: #A78BFA;
+            font-size: 15px;
+            margin: 1rem 0 0.5rem;
+        }
+
+        /* MCQ Section */
+        .mcq-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: fade-up 0.5s ease;
+        }
+
+        .mcq-card .card-header {
+            background: rgba(13, 148, 136, 0.05);
+        }
+
+        .mcq-card .card-icon {
+            background: rgba(13, 148, 136, 0.2);
+        }
+
+        /* Score Bar */
+        .score-bar {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .score-display {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--teal-light);
+            min-width: 70px;
+        }
+
+        .score-track {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--teal), var(--purple));
+            border-radius: 100px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* MCQ Questions */
+        .mcq-list {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .mcq-item {
+            background: var(--card2);
+            border-radius: 14px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255,255,255,0.04);
+            transition: border-color 0.2s;
+        }
+
+        .mcq-item:hover { border-color: rgba(255,255,255,0.08); }
+
+        .mcq-number {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #A78BFA;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .mcq-question {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .mcq-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1.5px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .mcq-option:hover {
+            background: rgba(124, 58, 237, 0.08);
+            border-color: rgba(124, 58, 237, 0.25);
+            color: var(--text);
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .mcq-option.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #6EE7B7;
+        }
+
+        .mcq-option.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .mcq-option.wrong {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #FCA5A5;
+        }
+
+        .mcq-option.wrong .option-letter {
+            background: var(--danger);
+            color: white;
+        }
+
+        .mcq-option.disabled { cursor: default; pointer-events: none; }
+
+        /* Error Message */
+        .error-msg {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #FCA5A5;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-dim);
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        footer span { color: var(--purple-light); }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            main { padding: 2rem 1rem; }
+            header { padding: 1rem; }
+            .toggle-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particles" id="particles"></div>
+
+<div class="wrapper">
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="StudyBuddy Logo">
+            </div>
+            <div class="logo-text">StudyBuddy<span style="background:linear-gradient(135deg,#5EEAD4,#A78BFA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;"> AI</span></div>
+        </div>
+        <div class="header-badge">
+            <div class="status-dot"></div>
+            AI Ready
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-tag">
+                <i class="fas fa-bolt"></i>
+                Powered by Gemini AI
+            </div>
+            <h1>Turn Your Notes into<br><span>Smart Study Material</span></h1>
+            <p>Upload any PDF — get an AI-generated summary and custom MCQ quiz in seconds</p>
+            <div class="feature-pills">
+                <div class="pill"><i class="fas fa-brain"></i> AI Summary</div>
+                <div class="pill"><i class="fas fa-check-circle"></i> MCQ Quiz</div>
+                <div class="pill"><i class="fas fa-lock"></i> Private & Secure</div>
+                <div class="pill"><i class="fas fa-bolt"></i> Instant Results</div>
+            </div>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="upload-card">
+            <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon-wrap">📄</div>
+                <h3>Drop your PDF here</h3>
+                <p>or <span class="browse-link">browse files</span> to upload your notes</p>
+                <form id="upload-form" action="/process" method="POST" enctype="multipart/form-data">
+                    <input type="file" id="file-input" name="pdf" accept=".pdf" required>
+                </form>
+            </div>
+
+            <div class="file-selected" id="file-selected">
+                <div class="file-icon"><i class="fas fa-file-pdf"></i></div>
+                <div class="file-info">
+                    <div class="file-name" id="file-name-text">filename.pdf</div>
+                    <div class="file-size" id="file-size-text">0 KB</div>
+                </div>
+                <i class="fas fa-check-circle file-check"></i>
+            </div>
+
+            <!-- Options -->
+            <div class="options-section">
+                <div class="section-label">What to generate</div>
+                <div class="toggle-grid">
+                    <div class="toggle-card active" id="toggle-summary" onclick="toggleOption('summary')">
+                        <div class="toggle-icon">📝</div>
+                        <div class="toggle-text">
+                            <h4>AI Summary</h4>
+                            <p>Key concepts & notes</p>
+                        </div>
+                        <div class="toggle-check"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="toggle-card active teal-active" id="toggle-mcq" onclick="toggleOption('mcq')">
+                        <div class="toggle-icon">🧠</div>
+                        <div class="toggle-text">
+                            <h4>MCQ Quiz</h4>
+                            <p>Test your knowledge</p>
+                        </div>
+                        <div class="toggle-check"><i class="fas fa-check"></i></div>
+                    </div>
+                </div>
+
+                <div id="mcq-section">
+                    <div class="section-label">Number of MCQs</div>
+                    <div class="mcq-options">
+                        <button class="mcq-count-btn" data-n="3" onclick="setCount(this)">3 Questions</button>
+                        <button class="mcq-count-btn active" data-n="5" onclick="setCount(this)">5 Questions</button>
+                        <button class="mcq-count-btn" data-n="10" onclick="setCount(this)">10 Questions</button>
+                        <button class="mcq-count-btn" data-n="15" onclick="setCount(this)">15 Questions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button class="generate-btn" id="gen-btn" onclick="generate()" disabled>
+                <i class="fas fa-sparkles"></i>
+                Generate Study Material
+            </button>
+
+            <!-- Progress Steps -->
+            <div class="progress-steps" id="progress-steps">
+                <div class="step" id="step-1">
+                    <div class="step-icon"><i class="fas fa-file-alt"></i></div>
+                    Reading PDF content...
+                </div>
+                <div class="step" id="step-2">
+                    <div class="step-icon"><i class="fas fa-brain"></i></div>
+                    Analyzing with AI...
+                </div>
+                <div class="step" id="step-3">
+                    <div class="step-icon"><i class="fas fa-magic"></i></div>
+                    Generating results...
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results"></div>
+    </main>
+
+    <footer>
+        <div style="margin-bottom:8px">Built with ❤️ using <span>Flask + OpenRouter AI</span></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap">
+            <span style="display:flex;align-items:center;gap:6px;color:#A78BFA;font-weight:500">
+                <i class="fas fa-code"></i> Developed by Rimsha Malik
+            </span>
+            <span style="color:#334155">|</span>
+            <a href="mailto:rimsha.maalik96@gmail.com"
+               style="display:flex;align-items:center;gap:6px;color:#5EEAD4;text-decoration:none;transition:opacity 0.2s"
+               onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+                <i class="fas fa-envelope"></i> rimsha.maalik96@gmail.com
+            </a>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // Particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+            left: ${Math.random() * 100}%;
+            animation-delay: ${Math.random() * 15}s;
+            animation-duration: ${12 + Math.random() * 10}s;
+            width: ${1 + Math.random() * 2}px;
+            height: ${1 + Math.random() * 2}px;
+            opacity: ${0.3 + Math.random() * 0.4};
+        `;
+        container.appendChild(p);
+    }
+
+    // State
+    let selectedFile = null;
+    let wantSummary = true;
+    let wantMCQ = true;
+    let numMCQs = 5;
+    let answered = 0;
+    let correct = 0;
+    let totalMCQs = 0;
+
+    // File Upload
+    document.getElementById('file-input').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        selectedFile = file;
+        document.getElementById('file-name-text').textContent = file.name;
+        document.getElementById('file-size-text').textContent = (file.size / 1024).toFixed(1) + ' KB';
+        document.getElementById('file-selected').classList.add('show');
+        document.getElementById('gen-btn').disabled = false;
+    });
+
+    // Drag & Drop
+    const dz = document.getElementById('drop-zone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        const f = e.dataTransfer.files[0];
+        if (f && f.type === 'application/pdf') {
+            const inp = document.getElementById('file-input');
+            const dt = new DataTransfer();
+            dt.items.add(f);
+            inp.files = dt.files;
+            inp.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // Toggle Options
+    function toggleOption(type) {
+        if (type === 'summary') {
+            wantSummary = !wantSummary;
+            document.getElementById('toggle-summary').classList.toggle('active', wantSummary);
+        } else {
+            wantMCQ = !wantMCQ;
+            const el = document.getElementById('toggle-mcq');
+            el.classList.toggle('active', wantMCQ);
+            el.classList.toggle('teal-active', wantMCQ);
+            document.getElementById('mcq-section').style.opacity = wantMCQ ? '1' : '0.4';
+        }
+    }
+
+    function setCount(btn) {
+        document.querySelectorAll('.mcq-count-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        numMCQs = parseInt(btn.dataset.n);
+    }
+
+    // Progress steps animation
+    function setStep(step) {
+        for (let i = 1; i <= 3; i++) {
+            const el = document.getElementById('step-' + i);
+            el.className = 'step';
+            if (i < step) el.classList.add('done');
+            else if (i === step) el.classList.add('active');
+        }
+    }
+
+    // Generate
+    async function generate() {
+        if (!selectedFile) { return; }
+        if (!wantSummary && !wantMCQ) {
+            document.getElementById('results').innerHTML = '<div class="error-msg"><i class="fas fa-exclamation-triangle"></i> Kam se kam ek option select karein.</div>';
+            return;
+        }
+
+        const btn = document.getElementById('gen-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> Generating...';
+        document.getElementById('results').innerHTML = '';
+        document.getElementById('progress-steps').classList.add('show');
+        setStep(1);
+
+        const formData = new FormData();
+        formData.append('pdf', selectedFile);
+        formData.append('num_mcqs', numMCQs);
+        formData.append('generate_summary', wantSummary);
+        formData.append('generate_mcqs', wantMCQ);
+
+        try {
+            await delay(600); setStep(2);
+            const res = await fetch('/process', { method: 'POST', body: formData });
+            await delay(500); setStep(3);
+            const data = await res.json();
+            await delay(300);
+
+            document.getElementById('progress-steps').classList.remove('show');
+
+            if (data.error) {
+                document.getElementById('results').innerHTML = `<div class="error-msg"><i class="fas fa-exclamation-triangle"></i> ${data.error}</div>`;
+                return;
+            }
+
+            renderResults(data);
+        } catch (e) {
+            document.getElementById('progress-steps').classList.remove('show');
+            document.getElementById('results').innerHTML = `<div class="error-msg"><i class="fas fa-exclamation-triangle"></i> Server se connection nahi hua. Flask server chalu hai?</div>`;
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-redo"></i> Generate Again';
+    }
+
+    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function renderResults(data) {
+        let html = `<div class="result-header">
+            <div class="result-title">Your <span>Study Material</span></div>
+        </div>`;
+
+        if (data.summary) {
+            const formatted = data.summary
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^## (.*)/gm, '<h3>$1</h3>')
+                .replace(/^# (.*)/gm, '<h2>$1</h2>')
+                .replace(/^- (.*)/gm, '• $1')
+                .replace(/\n/g, '<br>');
+
+            html += `<div class="summary-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-icon">📝</div>
+                        <h3>AI Summary</h3>
+                    </div>
+                    <button class="copy-btn" onclick="copyText(\`${data.summary.replace(/`/g, "'")}\`)">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                <div class="card-body">${formatted}</div>
+            </div>`;
+        }
+
+        if (data.mcqs && data.mcqs.length > 0) {
+            totalMCQs = data.mcqs.length;
+            answered = 0; correct = 0;
+
+            const mcqItems = data.mcqs.map((q, i) => {
+                const opts = (q.options || []).map((opt, j) => {
+                    const letter = ['A','B','C','D'][j] || j;
+                    return `<div class="mcq-option" 
+                        data-answer="${(q.answer || '').replace(/"/g,'&quot;')}" 
+                        data-opt="${opt.replace(/"/g,'&quot;')}"
+                        onclick="checkAnswer(this, ${i})">
+                        <div class="option-letter">${letter}</div>
+                        ${opt.replace(/^[A-D]\)\s*/, '')}
+                    </div>`;
+                }).join('');
+
+                return `<div class="mcq-item" id="mcq-${i}">
+                    <div class="mcq-number">QUESTION ${i+1}</div>
+                    <div class="mcq-question">${q.question}</div>
+                    <div class="mcq-options-list">${opts}</div>
+                </div>`;
+            }).join('');
+
+            html += `<div class="mcq-card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-icon">🧠</div>
+                        <h3>MCQ Practice Quiz</h3>
+                    </div>
+                </div>
+                <div class="score-bar">
+                    <div class="score-display" id="score-text">0/${totalMCQs}</div>
+                    <div style="flex:1">
+                        <div class="score-track">
+                            <div class="score-fill" id="score-fill"></div>
+                        </div>
+                        <div class="score-label" style="margin-top:4px">Click any option to check your answer</div>
+                    </div>
+                </div>
+                <div class="mcq-list">${mcqItems}</div>
+            </div>`;
+        }
+
+        document.getElementById('results').innerHTML = html;
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function checkAnswer(el, qIdx) {
+        const container = el.closest('.mcq-options-list');
+        const opts = container.querySelectorAll('.mcq-option');
+        const answer = el.dataset.answer.toLowerCase().trim();
+        const chosen = el.dataset.opt.toLowerCase().trim();
+
+        opts.forEach(o => {
+            o.classList.add('disabled');
+            const oText = o.dataset.opt.toLowerCase().trim();
+            if (oText === answer || answer.startsWith(oText.substring(0,3)) || oText.startsWith(answer.substring(0,3))) {
+                o.classList.add('correct');
+            } else if (o === el) {
+                o.classList.add('wrong');
+            }
+        });
+
+        answered++;
+        if (chosen === answer || answer.startsWith(chosen.substring(0,3)) || chosen.startsWith(answer.substring(0,3))) {
+            correct++;
+        }
+
+        const pct = Math.round((correct / totalMCQs) * 100);
+        document.getElementById('score-text').textContent = `${correct}/${totalMCQs}`;
+        document.getElementById('score-fill').style.width = `${(answered/totalMCQs)*100}%`;
+    }
+
+    function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            const btns = document.querySelectorAll('.copy-btn');
+            btns.forEach(b => { b.innerHTML = '<i class="fas fa-check"></i> Copied!'; });
+            setTimeout(() => btns.forEach(b => { b.innerHTML = '<i class="fas fa-copy"></i> Copy'; }), 2000);
+        });
+    }
+</script>
+</body>
+</html>
